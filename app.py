@@ -208,11 +208,11 @@ def seed_database():
         {"name": "Fresh Bananas (Pack of 6)", "category": "Fruits", "img": "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=400"},
         {"name": "Roma Tomatoes 1kg", "category": "Vegetables", "img": "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400"},
         {"name": "Premium Basmati Rice 5kg", "category": "Staples", "img": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400"},
-        {"name": "Potato Chips Salted", "category": "Snacks", "img": "https://images.unsplash.com/photo-1566478431377-9be90f8f0e85?w=400"},
+        {"name": "Potato Chips Salted", "category": "Snacks", "img": "/static/images/products/potato_chips_salted.jpg"},
         {"name": "Herbal Aloe Shampoo", "category": "Personal Care", "img": "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?w=400"},
         {"name": "Sparkling Apple Cider 750ml", "category": "Beverages", "img": "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=400"},
         {"name": "Greek Yogurt Berry Mix", "category": "Dairy", "img": "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400"},
-        {"name": "Sweet Crisp Carrots 1kg", "category": "Vegetables", "img": "https://images.unsplash.com/photo-1598170845058-32b996a7022e?w=400"},
+        {"name": "Sweet Crisp Carrots 1kg", "category": "Vegetables", "img": "/static/images/products/sweet_crisp_carrots.jpg"},
     ]
 
     for prod_data in mock_products:

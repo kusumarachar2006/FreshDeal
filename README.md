@@ -187,14 +187,26 @@ The server starts on port `5001` by default (`http://127.0.0.1:5001`).
 
 ## Demo Screenshots
 
-> No screenshot image files are currently bundled in `static/images/`. Capture screenshots from your running instance (`http://127.0.0.1:5001`), save them under `static/images/screenshots/`, and link them below before publishing:
+### Login Page
+![FreshDeal Login Page](static/images/screenshots/login.png)
 
-- **Login & Registration:** `static/images/screenshots/login.png` *(placeholder — capture pending)*
-- **Home Discovery Catalog:** `static/images/screenshots/home.png` *(placeholder — capture pending)*
-- **Store Price Comparison Matrix:** `static/images/screenshots/compare.png` *(placeholder — capture pending)*
-- **Wishlist & Target-Price Tracker:** `static/images/screenshots/wishlist.png` *(placeholder — capture pending)*
-- **User Analytics Dashboard:** `static/images/screenshots/dashboard.png` *(placeholder — capture pending)*
-- **Admin Console:** `static/images/screenshots/admin.png` *(placeholder — capture pending)*
+### Home Discovery Catalog
+![FreshDeal Home Catalog](static/images/screenshots/home.png)
+
+### Categories Workspace
+![FreshDeal Categories](static/images/screenshots/categories.png)
+
+### Store Price Comparison Matrix
+![FreshDeal Price Comparison](static/images/screenshots/compare.png)
+
+### Wishlist & Target-Price Tracker
+![FreshDeal Wishlist](static/images/screenshots/wishlist.png)
+
+### User Analytics Dashboard
+![FreshDeal Dashboard](static/images/screenshots/dashboard.png)
+
+### Admin Console
+![FreshDeal Admin Console](static/images/screenshots/admin.png)
 
 ---
 
