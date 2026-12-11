@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+    <h3 class="fw-bold text-dark mb-4"><i class="fa-solid fa-scale-balanced text-accent me-2"></i>Market Cross-Comparison Engine</h3>
+
+    <!-- Target Choice Asset Dropdown Selector Workspace -->
+    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-5">
+        <label for="compareSelectorDropdown" class="form-label text-xs font-weight-bold text-muted text-uppercase tracking-wider mb-2">Select Commodity Core Node to Load Comparison Matrix</label>
+        <select class="form-select rounded-3 border-light-dark p-2 text-sm text-dark shadow-none" id="compareSelectorDropdown" onchange="location = this.value;">
+            <option value="">-- Choose commodity from indexed cluster --</option>
+            {% for prod in products %}
+            <option value="{{ url_for('compare', id=prod.id) }}" {% if target_product and target_product.id == prod.id %}selected{% endif %}>[{{ prod.category }}] {{ prod.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    {% if target_product %}
+    <!-- Detailed Specific Loaded Asset Metric Comparison Board Space -->
+    <div class="row g-4 align-items-stretch">
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white text-center h-100 d-flex flex-column align-items-center justify-content-center">
+                <span class="badge bg-dark text-white px-2 py-1 text-xxs mb-3 rounded-pill">{{ target_product.category }}</span>
+                <img src="{{ target_product.image_url }}" alt="{{ target_product.name }}" class="img-fluid rounded border p-3 bg-light object-fit-contain mb-3 max-h-200">
+                <h5 class="fw-bold text-dark text-sm tracking-tight mb-2 px-2">{{ target_product.name }}</h5>
+                <p class="text-muted text-xxs px-2 mb-3">ID Parameter System Token: {{ target_product.id }}</p>
+                
+                <!-- Targeted Watch Modal Deployment Trigger Hook Button -->
+                <button class="btn btn-xs btn-outline-accent rounded-pill px-3 mt-auto" data-bs-toggle="modal" data-bs-target="#watchlistTargetPriceModal">
+                    <i class="fa-regular fa-bell me-1"></i> Track Target Price
+                </button>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-8">
+            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                    <h6 class="fw-bold text-dark mb-0">Store Price Competition Matrix</h6>
+                    <span class="badge bg-success-light text-success text-xxs px-2 py-1">Sorted: Lowest Cost First</span>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table align-middle border-0 mb-0">
+                        <thead class="table-light text-xs text-muted border-0">
+                            <tr>
+                                <th class="border-0 px-3">E-Commerce Merchant App</th>
+                                <th class="border-0">Current Live Cost</th>
+                                <th class="border-0">Base Value</th>
+                                <th class="border-0">Discount Index</th>
+                                <th class="border-0">Availability Status</th>
+                                <th class="border-0 text-end px-3">Fulfillment Redirect</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            {% for price in sorted_prices %}
+                            {% set store_url = store_urls.get(price.store_name) %}
+                            <!-- Target first item as absolute dynamic winner (available items sorted first) -->
+                            <tr class="{% if loop.first and price.availability %}lowest-price-row-highlight{% endif %} border-bottom-light">
+                                <td class="px-3 fw-bold text-dark">
+                                    {% if loop.first and price.availability %}
+                                    <span class="badge bg-success text-white text-xxs me-1 p-1"><i class="fa-solid fa-award"></i> BEST</span>
+                                    {% endif %}
+                                    {{ price.store_name }}
+                                </td>
+                                <td class="fw-extrabold text-accent font-monospace">₹{{ "%.2f"|format(price.current_price) }}</td>
+                                <td class="text-muted text-xs text-decoration-line-through font-monospace">₹{{ "%.2f"|format(price.original_price) }}</td>
+                                <td>
+                                    {% if price.discount_percentage > 0 %}
+                                    <span class="badge bg-danger-light text-danger text-xs font-weight-bold">{{ price.discount_percentage }}% Save</span>
+                                    {% else %}
+                                    <span class="text-muted text-xs">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if price.availability %}
+                                    <span class="badge bg-success-light text-success text-xxs">Instantly In Stock</span>
+                                    {% else %}
+                                    <span class="badge bg-danger-light text-danger text-xxs">Out of Stock</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end px-3">
+                                    {% if price.availability and store_url %}
+                                    <a href="{{ store_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-xs {% if loop.first %}btn-success{% else %}btn-dark{% endif %} text-white px-3 py-1 rounded-3">
+                                        Visit Store <i class="fa-solid fa-arrow-up-right-from-square text-xxs ms-1"></i>
+                                    </a>
+                                    {% else %}
+                                    <span class="badge bg-secondary-light text-muted text-xxs px-2 py-1">Purchasing Unavailable</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Watchlist Price Provision Threshold Selection Modal Element Group -->
+    <div class="modal fade" id="watchlistTargetPriceModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-xl">
+                <div class="modal-header border-0 bg-light p-3">
+                    <h6 class="modal-title fw-bold text-dark"><i class="fa-solid fa-bell text-accent me-2"></i>Configure Automated Monitoring Target</h6>
+                    <button type="button" class="btn-close text-xs shadow-none" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted text-xs">Specify your budget baseline configuration target threshold. The system engine automatically tracks variance and notifies active devices when current market index slips below target values.</p>
+                    <div class="mb-3">
+                        <label class="form-label text-xs text-dark fw-medium">Target Cost Baseline Threshold (₹)</label>
+                        <input type="number" step="0.01" min="0" class="form-control rounded-3" id="modalTargetPriceInput" placeholder="e.g. 85.50" value="{{ '%.2f'|format(existing_wishlist.target_price) if existing_wishlist and existing_wishlist.target_price is not none else '' }}">
+                    </div>
+                    <button type="button" class="btn btn-accent text-white w-100 py-2 rounded-3 text-sm fw-semibold" onclick="submitModalTargetTracking('{{ target_product.id }}')">
+                        Lock Watchlist Metrics & Save <i class="fa-solid fa-circle-check ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm p-5 rounded-4 text-center bg-white">
+        <div class="p-3 bg-light rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width:65px; height:65px;">
+            <i class="fa-solid fa-scale-unbalanced text-muted fa-lg"></i>
+        </div>
+        <h6 class="fw-bold text-dark">Workspace Standby Mode</h6>
+        <p class="text-muted text-sm max-w-400 mx-auto">Load a specific commodity target index model via the structural choice mapping selector configuration dropdown menu list above.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

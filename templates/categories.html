@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <!-- Left Structural Filter Stack Panel Column -->
+        <div class="col-12 col-md-4 col-lg-3">
+            <h5 class="fw-bold text-dark mb-3">Department Selection Filter</h5>
+            <div class="list-group border-0 shadow-sm rounded-4 overflow-hidden dynamic-sidebar-category-pills">
+                <a href="{{ url_for('categories') }}" class="list-group-item list-group-item-action border-0 py-3 text-sm {% if not selected_cat %}active bg-accent{% endif %}">
+                    <i class="fa-solid fa-layer-group me-2"></i> All Commodity Inventories
+                </a>
+                {% for cat in categories %}
+                <a href="{{ url_for('categories', cat=cat) }}" class="list-group-item list-group-item-action border-0 py-3 text-sm {% if selected_cat == cat %}active bg-accent text-white{% endif %}">
+                    <i class="fa-solid {% if cat=='Dairy' %}fa-cheese{% elif cat=='Vegetables' %}fa-carrot{% elif cat=='Fruits' %}fa-apple-whole{% elif cat=='Staples' %}fa-wheat-awn{% elif cat=='Snacks' %}fa-cookie{% elif cat=='Personal Care' %}fa-pump-soap{% else %}fa-wine-glass-empty{% endif %} me-2"></i> {{ cat }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Right Side Dynamic Filter Execution Workspace View -->
+        <div class="col-12 col-md-8 col-lg-9">
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+                <h4 class="fw-bold text-dark mb-0">
+                    {% if selected_cat %}Filtered Module: <span class="text-accent">{{ selected_cat }}</span>{% else %}Global Unified Catalog Tree{% endif %}
+                </h4>
+                <div class="bg-white p-1 rounded-3 shadow-sm border max-w-300 w-100">
+                    <input type="text" id="categoryPanelFilterInput" class="form-control form-control-sm border-0 shadow-none text-xs" placeholder="Search filtered workspace contents...">
+                </div>
+            </div>
+
+            {% if not products %}
+            <div class="card text-center border-0 p-5 rounded-4 shadow-sm bg-white">
+                <p class="text-muted text-sm mb-0">No active products are indexed inside this particular branch node yet.</p>
+            </div>
+            {% else %}
+            <div class="row g-3" id="categoryWorkspaceGrid">
+                {% for p in products %}
+                <div class="col-12 col-sm-6 col-lg-4 category-item-search-node" data-name="{{ p.name.lower() }}">
+                    <div class="card border-0 shadow-sm p-3 h-100 rounded-4 bg-white d-flex flex-row align-items-center justify-content-between position-relative product-card-hover-matrix">
+                        <div class="d-flex align-items-center min-w-0">
+                            <img src="{{ p.image_url }}" alt="" class="rounded border p-1 object-fit-contain me-3 bg-light" style="width:65px; height:65px; flex-shrink: 0;">
+                            <div class="min-w-0">
+                                <h6 class="text-dark fw-bold text-xs mb-1 text-line-clamp-2">{{ p.name }}</h6>
+                                <span class="text-muted text-xxs d-block">{{ p.category }}</span>
+                            </div>
+                        </div>
+                        <div class="text-end ms-2" style="flex-shrink: 0;">
+                            <a href="{{ url_for('compare', id=p.id) }}" class="btn btn-xs btn-accent text-white rounded-3">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

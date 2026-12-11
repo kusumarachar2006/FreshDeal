@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-fluid-bg d-flex align-items-center justify-content-center">
+    <div class="animated-gradient-overlay"></div>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+                <!-- Premium Translucent Glassmorphism Card Element -->
+                <div class="card auth-glass-card shadow-2xl border-0 overflow-hidden animate-zoom-in">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <div class="auth-logo-circle mb-3 mx-auto shadow-inner">
+                                <i class="fa-solid fa-bolt text-accent fa-2x animate-pulse"></i>
+                            </div>
+                            <h2 class="fw-bold text-dark tracking-tight mb-1">Fresh<span class="text-accent">Deal</span></h2>
+                            <p class="text-muted text-sm">Real-time Quick Commerce Price Tracker</p>
+                        </div>
+                        
+                        <form method="POST" action="{{ url_for('login') }}" class="needs-validation">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="form-floating mb-3">
+                                <input type="email" name="email" class="form-control" id="floatEmail" placeholder="name@example.com" required>
+                                <label for="floatEmail"><i class="fa-regular fa-envelope me-2 text-muted"></i>Email address</label>
+                            </div>
+                            <div class="form-floating mb-4">
+                                <input type="password" name="password" class="form-control" id="floatPassword" placeholder="Password" required>
+                                <label for="floatPassword"><i class="fa-solid fa-lock me-2 text-muted"></i>Password</label>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-gradient-accent w-100 py-3 text-white fw-semibold rounded-3 shadow-md mb-3">
+                                Authorized Sign In <i class="fa-solid fa-arrow-right-to-bracket ms-2"></i>
+                            </button>
+                        </form>
+                        
+                        <div class="text-center mt-4 pt-2 border-top border-light-dark">
+                            <p class="text-sm text-muted mb-0">New to the engine space? <a href="{{ url_for('register') }}" class="text-accent fw-medium decoration-none">Provision account</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

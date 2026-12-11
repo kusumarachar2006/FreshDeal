@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid py-4 px-md-5">
+    <div class="row g-4">
+        <!-- Administrative Panel Action Links Dock Sidebar Column -->
+        <div class="col-12 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white sticky-lg-top" style="top: 90px;">
+                <div class="text-center pb-3 mb-3 border-bottom">
+                    <div class="avatar-box bg-dark text-warning rounded-circle p-3 d-inline-flex mb-2">
+                        <i class="fa-solid fa-user-shield fa-xl"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-0">{{ current_user.name }}</h6>
+                    <span class="badge bg-dark text-warning px-2 py-1 text-xxs mt-1">Administrator</span>
+                </div>
+                <div class="nav flex-column nav-pills panel-sidebar-links gap-1">
+                    <button class="nav-link text-start active border-0 rounded-3 text-sm py-2" data-bs-toggle="pill" data-bs-target="#admOverview"><i class="fa-solid fa-chart-line me-2"></i> Console Summary</button>
+                    <button class="nav-link text-start border-0 rounded-3 text-sm py-2 text-dark" data-bs-toggle="pill" data-bs-target="#admProducts"><i class="fa-solid fa-boxes-stacked me-2"></i> Manage Commodities</button>
+                    <button class="nav-link text-start border-0 rounded-3 text-sm py-2 text-dark" data-bs-toggle="pill" data-bs-target="#admUsers"><i class="fa-solid fa-users-gear me-2"></i> User Directory Matrix</button>
+                </div>
+                
+                <hr class="my-3">
+                <form action="{{ url_for('admin') }}" method="POST" class="m-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="run_scrapers">
+                    <button type="submit" class="btn btn-warning text-dark btn-xs w-100 fw-bold py-2 shadow-sm">
+                        <i class="fa-solid fa-rotate me-1"></i> Simulate Price Refresh
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Administrative Execution Workspace Content Area Column -->
+        <div class="col-12 col-lg-9">
+            <div class="tab-content">
+                
+                <!-- TAB 1: OVERVIEW SUMMARY TRACKS DOCK PANEL -->
+                <div class="tab-pane fade show active" id="admOverview">
+                    <h4 class="fw-bold text-dark mb-4">Core Telemetry Analytics Terminal</h4>
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md-3">
+                            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white text-center">
+                                <span class="text-muted text-xxs text-uppercase tracking-wider d-block mb-1">Active Index Clusters</span>
+                                <h4 class="fw-extrabold text-dark font-monospace mb-0">{{ products|length }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white text-center">
+                                <span class="text-muted text-xxs text-uppercase tracking-wider d-block mb-1">Tracked Outlets</span>
+                                <h4 class="fw-extrabold text-dark font-monospace mb-0">{{ stores_count }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white text-center">
+                                <span class="text-muted text-xxs text-uppercase tracking-wider d-block mb-1">Registered Logins</span>
+                                <h4 class="fw-extrabold text-dark font-monospace mb-0">{{ users|length }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white text-center">
+                                <span class="text-muted text-xxs text-uppercase tracking-wider d-block mb-1">Engine Operational Status</span>
+                                <h4 class="text-success text-xs fw-bold mb-0 mt-2"><i class="fa-solid fa-circle-check"></i> Optimal (100%)</h4>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                        <h6 class="fw-bold text-dark mb-2">Platform Administration Context Note</h6>
+                        <p class="text-muted text-sm mb-0">Welcome back, <strong>{{ current_user.name }}</strong>. Use this workspace to add new products, remove listings, run a demo price refresh across store records, or inspect registered accounts.</p>
+                    </div>
+                </div>
+
+                <!-- TAB 2: PRODUCT REGISTRATION AND OVERVIEW TAB COMPONENT -->
+                <div class="tab-pane fade" id="admProducts">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <h4 class="fw-bold text-dark mb-0">Commodity Catalog Provisioning System</h4>
+                        <button class="btn btn-sm btn-accent text-white rounded-3 px-3" data-bs-toggle="collapse" data-bs-target="#collapseAddProductForm">
+                            <i class="fa-solid fa-plus me-1"></i> Register New Commodity
+                        </button>
+                    </div>
+
+                    <!-- Add Product Collapse Sub-form Workspace Frame -->
+                    <div class="collapse mb-4" id="collapseAddProductForm">
+                        <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                            <h6 class="fw-bold text-dark mb-3">Register Commodity Variant Parameters</h6>
+                            <form action="{{ url_for('admin') }}" method="POST">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="action" value="add_product">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label text-xs">Commodity Nomenclature String</label>
+                                        <input type="text" name="name" class="form-control text-xs rounded-3" required placeholder="e.g. Organic Strawberries 250g">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label text-xs">Category Classification Node</label>
+                                        <select name="category" class="form-select text-xs rounded-3" required>
+                                            <option value="Dairy">Dairy</option>
+                                            <option value="Vegetables">Vegetables</option>
+                                            <option value="Fruits">Fruits</option>
+                                            <option value="Staples">Staples</option>
+                                            <option value="Snacks">Snacks</option>
+                                            <option value="Personal Care">Personal Care</option>
+                                            <option value="Beverages">Beverages</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label text-xs">Image Network Asset URL</label>
+                                        <input type="url" name="image_url" class="form-control text-xs rounded-3" placeholder="https://...">
+                                    </div>
+                                </div>
+                                <div class="row g-2 mt-2 bg-light rounded p-3">
+                                    <span class="text-xs fw-bold text-muted d-block mb-1">Cost Allocation Engine (Current | Original Baseline)</span>
+                                    {% for store in ["Blinkit", "BigBasket", "Zepto", "Instamart"] %}
+                                    <div class="col-6 col-sm-3">
+                                        <label class="text-xxs text-dark d-block fw-bold mb-1">{{ store }} (₹)</label>
+                                        <input type="number" step="0.01" min="0.01" name="price_{{ store }}" class="form-control form-control-sm text-xs mb-1" placeholder="Curr" required value="50.00">
+                                        <input type="number" step="0.01" min="0.01" name="orig_{{ store }}" class="form-control form-control-sm text-xs" placeholder="Orig" required value="60.00">
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <button type="submit" class="btn btn-accent btn-sm text-white rounded-3 px-4 mt-3">Commit & Broadcast Listing</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Inventory Asset Listings Table Registry Grid -->
+                    <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden p-2">
+                        <div class="table-responsive">
+                            <table class="table table-align-middle border-0 mb-0">
+                                <thead class="table-light text-xs text-muted">
+                                    <tr>
+                                        <th class="border-0 px-3">Commodity Identity</th>
+                                        <th class="border-0">Class</th>
+                                        <th class="border-0 text-end px-3">Administrative Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm">
+                                    {% for prod in products %}
+                                    <tr class="border-bottom-light">
+                                        <td class="px-3 py-2 fw-semibold text-dark text-xs">{{ prod.name }}</td>
+                                        <td><span class="badge bg-light text-dark border text-xxs">{{ prod.category }}</span></td>
+                                        <td class="text-end px-3">
+                                            <form action="{{ url_for('admin') }}" method="POST" class="m-0 d-inline">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <input type="hidden" name="action" value="delete_product">
+                                                <input type="hidden" name="product_id" value="{{ prod.id }}">
+                                                <button type="submit" class="btn btn-xs btn-outline-danger px-2 py-1"><i class="fa-solid fa-trash me-1"></i> Purge</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: USER ENROLLMENT DIRECTORY MATRIX LIST -->
+                <div class="tab-pane fade" id="admUsers">
+                    <h4 class="fw-bold text-dark mb-4">Identity Matrix Directory</h4>
+                    <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden p-2">
+                        <div class="table-responsive">
+                            <table class="table table-align-middle border-0 mb-0">
+                                <thead class="table-light text-xs text-muted">
+                                    <tr>
+                                        <th class="border-0 px-3">Identity Name</th>
+                                        <th class="border-0">Electronic Mail Handle</th>
+                                        <th class="border-0">Clearance Node</th>
+                                        <th class="border-0 px-3">Delivery Address Allocation Metrics</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm">
+                                    {% for usr in users %}
+                                    <tr class="border-bottom-light">
+                                        <td class="px-3 py-2 fw-bold text-dark text-xs">{{ usr.name }}</td>
+                                        <td class="font-monospace text-xs text-muted">{{ usr.email }}</td>
+                                        <td>
+                                            {% if usr.is_admin %}
+                                            <span class="badge bg-dark text-warning border text-xxs">Admin Node</span>
+                                            {% else %}
+                                            <span class="badge bg-light text-muted border text-xxs">Standard User</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-muted text-xs text-truncate max-w-250 px-3">{{ usr.delivery_address or 'No records provisioned yet.' }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

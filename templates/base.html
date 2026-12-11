@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>FreshDeal - Quick Grocery Price Analytics Engine</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Vector System -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    {% if current_user.is_authenticated and request.endpoint != 'login' and request.endpoint != 'register' %}
+    <!-- Sticky Quick-Commerce Translucent Header Panel -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top main-navbar">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('home') }}">
+                <i class="fa-solid fa-bolt me-2 text-warning"></i>
+                <span class="fw-bold tracking-tight">Fresh<span class="text-accent">Deal</span></span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navContainer">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navContainer">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link px-3" href="{{ url_for('home') }}"><i class="fa-solid fa-house me-1"></i> Home</a></li>
+                    <li class="nav-item"><a class="nav-link px-3" href="{{ url_for('categories') }}"><i class="fa-solid fa-table-cells-large me-1"></i> Categories</a></li>
+                    <li class="nav-item"><a class="nav-link px-3" href="{{ url_for('compare') }}"><i class="fa-solid fa-scale-balanced me-1"></i> Compare</a></li>
+                    <li class="nav-item"><a class="nav-link px-3" href="{{ url_for('wishlist') }}"><i class="fa-solid fa-heart me-1"></i> Wishlist</a></li>
+                    <li class="nav-item"><a class="nav-link px-3" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-chart-pie me-1"></i> Dashboard</a></li>
+                    {% if current_user.is_admin %}
+                    <li class="nav-item"><a class="nav-link px-3 text-warning-light" href="{{ url_for('admin') }}"><i class="fa-solid fa-user-shield me-1"></i> Admin</a></li>
+                    {% endif %}
+                    
+                    <!-- Location Query Trigger Area -->
+                    <li class="nav-item ms-lg-2 dropdown">
+                        <button class="btn btn-sm btn-outline-light d-flex align-items-center location-pill-btn dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa-solid fa-location-dot me-1 text-accent animate-pulse"></i>
+                            <span class="text-truncate max-w-150 text-start px-1" id="navLocationText">
+                                {{ current_user.delivery_address or 'Set Location' }}
+                            </span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end p-3 address-dropdown-box shadow-xl border-0">
+                            <h6 class="dropdown-header px-0 text-dark font-weight-bold">Delivery Parameters</h6>
+                            <button type="button" class="btn btn-accent btn-sm w-100 mb-2 text-white" onclick="fetchGeoLocation()">
+                                <i class="fa-solid fa-crosshairs me-1"></i> Detect Current Location
+                            </button>
+                            <div class="dropdown-divider"></div>
+                            <form action="{{ url_for('update_address') }}" method="POST" class="mt-2">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="mb-2">
+                                    <textarea name="delivery_address" class="form-control form-control-sm text-xs" rows="2" placeholder="Enter fallback address complete metrics...">{{ current_user.delivery_address or '' }}</textarea>
+                                </div>
+                                <button type="submit" class="btn btn-dark btn-xs w-100">Update Address</button>
+                            </form>
+                        </div>
+                    </li>
+                    
+                    <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
+                        <a class="btn btn-logout btn-sm px-3 shadow-sm rounded-pill" href="{{ url_for('logout') }}">
+                            <i class="fa-solid fa-power-off me-1"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- Flash Message Delivery Alerts Component -->
+    <div class="container my-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible border-0 shadow-sm fade show animate-fade-in" role="alert">
+                        <i class="fa-solid {% if category == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %} me-2"></i>
+                        {{ msg }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Dynamic Slot Space -->
+    <main class="page-content-wrapper">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% if current_user.is_authenticated and request.endpoint != 'login' and request.endpoint != 'register' %}
+    <!-- Unified App Sticky Footer Structure -->
+    <footer class="app-footer py-5 mt-auto">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-bolt me-2 text-warning"></i>FreshDeal</h5>
+                    <p class="text-muted text-sm mb-0">Engineered to map, index, and analyze live price fluctuations across dominant quick-commerce applications in real time.</p>
+                </div>
+                <div class="col-6 col-md-4 text-md-center">
+                    <h6 class="text-white mb-3">Quick Links</h6>
+                    <ul class="list-unstyled text-sm footer-links">
+                        <li><a href="{{ url_for('home') }}">Discovery Board</a></li>
+                        <li><a href="{{ url_for('categories') }}">Category Tree</a></li>
+                        <li><a href="{{ url_for('compare') }}">Matrix Analysis</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-4 text-md-end">
+                    <h6 class="text-white mb-3">Enterprise Access Control</h6>
+                    <span class="badge bg-dark border border-secondary p-2 text-muted text-xs">Environment: Production 2026</span>
+                </div>
+            </div>
+            <hr class="border-secondary my-4">
+            <div class="text-center text-muted text-xs">
+                &copy; 2026 FreshDeal Platform Infrastructure. Modeled dynamically after Blinkit & Zepto metrics.
+            </div>
+        </div>
+    </footer>
+    {% endif %}
+
+    <!-- Core Engine Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

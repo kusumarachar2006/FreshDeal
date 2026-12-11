@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">
+                <i class="fa-solid fa-magnifying-glass text-accent me-2"></i>Search Results
+            </h3>
+            <p class="text-muted text-sm mb-0">
+                Found <strong>{{ products|length }}</strong> matching item(s) for <span class="badge bg-success-light text-accent">{{ query }}</span>
+            </p>
+        </div>
+
+        <form action="{{ url_for('search') }}" method="GET" class="p-1 bg-white rounded-3 shadow-sm border max-w-400 w-100">
+            <div class="input-group input-group-sm">
+                <input type="text" name="query" class="form-control border-0 shadow-none" value="{{ query }}" placeholder="Search groceries or categories..." required>
+                <button type="submit" class="btn btn-accent text-white rounded-2 px-3 fw-semibold">Search</button>
+            </div>
+        </form>
+    </div>
+
+    {% if not products %}
+    <div class="card border-0 shadow-sm p-5 rounded-4 text-center bg-white">
+        <div class="p-3 bg-light rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width:65px; height:65px;">
+            <i class="fa-solid fa-box-open text-muted fa-lg"></i>
+        </div>
+        <h5 class="fw-bold text-dark mb-2">No matching products found</h5>
+        <p class="text-muted text-sm max-w-400 mx-auto mb-4">Try another product name or browse categories to explore the catalog.</p>
+        <div>
+            <a href="{{ url_for('home') }}" class="btn btn-accent text-white btn-sm rounded-3 px-4 me-2">Back to Home</a>
+            <a href="{{ url_for('categories') }}" class="btn btn-outline-accent btn-sm rounded-3 px-4">Browse Categories</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="row g-4">
+        {% for item in products %}
+        {% set in_wishlist = item.id in wishlist_product_ids %}
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <div class="card product-card-standard h-100 border-0 shadow-sm overflow-hidden position-relative rounded-4 transition-transform">
+                <button class="btn wishlist-toggle-bubble position-absolute end-0 top-0 m-3 shadow-sm z-index-10 border-0 {% if in_wishlist %}active{% endif %}" onclick="executeWishlistToggle(this, '{{ item.id }}')" aria-label="Toggle wishlist">
+                    <i class="{% if in_wishlist %}fa-solid fa-heart text-danger{% else %}fa-regular fa-heart{% endif %}"></i>
+                </button>
+
+                <div class="p-3 bg-light d-flex align-items-center justify-content-center overflow-hidden position-relative" style="height: 180px;">
+                    <img src="{{ item.image_url }}" alt="{{ item.name }}" class="img-fluid object-fit-contain max-h-100 transition-scale">
+                    <span class="position-absolute start-0 bottom-0 m-3 badge bg-dark text-white text-xs opacity-90">{{ item.category }}</span>
+                </div>
+
+                <div class="card-body p-3 d-flex flex-column justify-content-between">
+                    <div>
+                        <h6 class="text-dark fw-bold text-sm mb-2 text-line-clamp-2">{{ item.name }}</h6>
+                        <div class="d-flex align-items-center text-xs text-muted mb-3">
+                            <i class="fa-solid fa-shop me-1 text-accent"></i>
+                            {% if item.in_stock %}
+                            Best: <span class="fw-semibold text-dark ms-1">{{ item.best_store }}</span>
+                            {% else %}
+                            <span class="badge bg-danger-light text-danger text-xxs">{{ item.best_store }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between mt-auto pt-2 border-top border-light-dark">
+                        <div>
+                            <span class="text-muted text-xxs d-block">{% if item.in_stock %}LOWEST INDEX{% else %}LAST LISTED{% endif %}</span>
+                            <span class="text-accent fw-extrabold text-base font-monospace">₹{{ "%.2f"|format(item.lowest_price) }}</span>
+                        </div>
+                        <a href="{{ url_for('compare', id=item.id) }}" class="btn btn-sm btn-accent text-white px-3 py-2 rounded-3 text-xs font-weight-bold">
+                            <i class="fa-solid fa-scale-balanced me-1"></i> Compare
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

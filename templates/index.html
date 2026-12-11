@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Quick-Commerce Hero Banner Space Container -->
+<section class="hero-banner-section text-white d-flex align-items-center position-relative overflow-hidden mb-5">
+    <div class="container position-relative z-index-10 py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7 text-center text-lg-start animate-fade-in-left">
+                <span class="badge bg-success-light px-3 py-2 text-uppercase font-weight-bold mb-3 tracking-wider text-xs rounded-pill">Engine Platform Live v2026</span>
+                <h1 class="display-4 fw-extrabold tracking-tight mb-3">Stop Paying Over-Priced Markups On Quick Delivery</h1>
+                <p class="lead opacity-90 text-sm mb-4">FreshDeal helps you compare indexed grocery prices across Blinkit, Zepto, BigBasket, and Instamart to find the lowest price on everyday items.</p>
+                <form action="{{ url_for('search') }}" method="GET" class="p-2 bg-white rounded-4 shadow-lg max-w-550 mx-auto mx-lg-0 search-filter-bar-box">
+    <div class="input-group">
+        <span class="input-group-text bg-transparent border-0">
+            <i class="fa-solid fa-magnifying-glass text-muted"></i>
+        </span>
+        <input 
+            type="text" 
+            name="query" 
+            id="homeLiveSearch" 
+            class="form-control border-0 shadow-none px-1" 
+            placeholder="Search across over 40,000 indexed grocery assets..."
+            required
+        >
+        <button type="submit" class="btn btn-accent text-white rounded-3 px-3 py-1 btn-sm fw-bold">Search</button>
+    </div>
+</form>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block animate-fade-in-right">
+                <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=600" alt="Grocery Inventory Matrix" class="img-fluid rounded-4 shadow-2xl border border-light-dark transform-tilt">
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container mb-5">
+    <!-- Quick Categories Strip View -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h4 class="fw-bold mb-0 text-dark">Explore Department Matrix</h4>
+        <a href="{{ url_for('categories') }}" class="text-accent decoration-none font-weight-bold text-sm">View Grid System <i class="fa-solid fa-arrow-right text-xs ms-1"></i></a>
+    </div>
+    <div class="row row-cols-3 row-cols-md-7 g-3 text-center mb-5">
+        {% for cat in ["Dairy", "Vegetables", "Fruits", "Staples", "Snacks", "Personal Care", "Beverages"] %}
+        <div class="col">
+            <a href="{{ url_for('categories', cat=cat) }}" class="card category-strip-card border-0 h-100 p-3 shadow-sm rounded-3 transition-transform text-decoration-none">
+                <div class="cat-icon-frame mb-2 mx-auto">
+                    <i class="fa-solid {% if cat=='Dairy' %}fa-cheese{% elif cat=='Vegetables' %}fa-carrot{% elif cat=='Fruits' %}fa-apple-whole{% elif cat=='Staples' %}fa-wheat-awn{% elif cat=='Snacks' %}fa-cookie{% elif cat=='Personal Care' %}fa-pump-soap{% else %}fa-wine-glass-empty{% endif %} text-accent fa-lg"></i>
+                </div>
+                <div class="text-dark fw-medium text-xs text-truncate">{{ cat }}</div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- AI Optimization & Recommendation Panel -->
+    <div class="card border-0 rounded-4 shadow-sm bg-gradient-light-green p-4 mb-5 border-start border-accent border-4">
+        <div class="d-flex align-items-start">
+            <div class="bg-white rounded-3 p-3 text-accent me-3 shadow-sm">
+                <i class="fa-solid fa-wand-magic-sparkles fa-xl"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold text-dark mb-1">Smart Shopping Insight</h5>
+                <p class="text-muted text-sm mb-0">Compare prices across stores before placing your next order of <strong>Staples & Dairy</strong>, and track target prices on your watchlist to spot better deals.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trending & Cheapest Matrix Section Grid -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="d-flex align-items-center mb-3">
+                <i class="fa-solid fa-fire text-danger me-2 fa-lg"></i>
+                <h4 class="fw-bold mb-0 text-dark">Top Discount Arbitrages</h4>
+            </div>
+            <div class="row g-3">
+                {% for item in trending %}
+                <div class="col-12">
+                    <div class="card horizontal-product-card border-0 p-3 shadow-sm h-100 rounded-3">
+                        <div class="d-flex align-items-center">
+                            <img src="{{ item.image_url }}" alt="{{ item.name }}" class="rounded object-fit-cover me-3" style="width:70px; height:70px;">
+                            <div class="flex-grow-1 min-w-0">
+                                <span class="badge bg-danger-light text-danger text-xs mb-1 font-weight-bold">{{ item.max_discount }}% OFF MAX</span>
+                                <h6 class="text-dark fw-semibold text-sm mb-1 text-truncate">{{ item.name }}</h6>
+                                <p class="text-muted text-xs mb-0">Lowest entry via <span class="text-dark font-weight-bold">{{ item.best_store }}</span></p>
+                            </div>
+                            <div class="text-end ms-2">
+                                <div class="text-accent fw-bold font-monospace">₹{{ "%.2f"|format(item.lowest_price) }}</div>
+                                <a href="{{ url_for('compare', id=item.id) }}" class="btn btn-xs btn-outline-accent rounded-pill mt-1">Analyze</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="d-flex align-items-center mb-3">
+                <i class="fa-solid fa-arrow-down-wide-short text-accent me-2 fa-lg"></i>
+                <h4 class="fw-bold mb-0 text-dark">Lowest Absolute Costs</h4>
+            </div>
+            <div class="row g-3">
+                {% for item in cheapest %}
+                <div class="col-12">
+                    <div class="card horizontal-product-card border-0 p-3 shadow-sm h-100 rounded-3">
+                        <div class="d-flex align-items-center">
+                            <img src="{{ item.image_url }}" alt="{{ item.name }}" class="rounded object-fit-cover me-3" style="width:70px; height:70px;">
+                            <div class="flex-grow-1 min-w-0">
+                                <span class="badge bg-light text-muted text-xs mb-1 border">{{ item.category }}</span>
+                                <h6 class="text-dark fw-semibold text-sm mb-1 text-truncate">{{ item.name }}</h6>
+                                <p class="text-muted text-xs mb-0">Best option matching: <span class="text-dark font-weight-bold">{{ item.best_store }}</span></p>
+                            </div>
+                            <div class="text-end ms-2">
+                                <div class="text-accent fw-bold font-monospace">₹{{ "%.2f"|format(item.lowest_price) }}</div>
+                                <a href="{{ url_for('compare', id=item.id) }}" class="btn btn-xs btn-outline-accent rounded-pill mt-1">Analyze</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Live Market Catalog Board Grid -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h4 class="fw-bold mb-0 text-dark" id="catalog-anchor">Live Comparative Market Catalog</h4>
+        <span class="text-muted text-xs" id="productCountText">Showing {{ featured|length }} elements</span>
+    </div>
+    
+    <div class="row g-4" id="homeCatalogGrid">
+        {% for item in featured %}
+        {% set in_wishlist = item.id in wishlist_product_ids %}
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 product-search-node" data-name="{{ item.name.lower() }}" data-category="{{ item.category.lower() }}">
+            <div class="card product-card-standard h-100 border-0 shadow-sm overflow-hidden position-relative rounded-4 transition-transform">
+                <!-- Heart Icon Toggle Dynamic Event Handler Trigger -->
+                <button class="btn wishlist-toggle-bubble position-absolute end-0 top-0 m-3 shadow-sm z-index-10 border-0 {% if in_wishlist %}active{% endif %}" onclick="executeWishlistToggle(this, '{{ item.id }}')" aria-label="Toggle wishlist">
+                    <i class="{% if in_wishlist %}fa-solid fa-heart text-danger{% else %}fa-regular fa-heart{% endif %}"></i>
+                </button>
+                
+                <div class="p-3 bg-light d-flex align-items-center justify-content-center overflow-hidden position-relative" style="height: 180px;">
+                    <img src="{{ item.image_url }}" alt="{{ item.name }}" class="img-fluid object-fit-contain max-h-100 transition-scale">
+                    <span class="position-absolute start-0 bottom-0 m-3 badge bg-dark text-white text-xs opacity-90">{{ item.category }}</span>
+                </div>
+                
+                <div class="card-body p-3 d-flex flex-column justify-content-between">
+                    <div>
+                        <h6 class="text-dark fw-bold text-sm mb-2 text-line-clamp-2">{{ item.name }}</h6>
+                        <div class="d-flex align-items-center text-xs text-muted mb-3">
+                            <i class="fa-solid fa-shop me-1 text-accent"></i>
+                            {% if item.in_stock %}
+                            Best: <span class="fw-semibold text-dark ms-1">{{ item.best_store }}</span>
+                            {% else %}
+                            <span class="badge bg-danger-light text-danger text-xxs">Out of Stock</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center justify-content-between mt-auto pt-2 border-top border-light-dark">
+                        <div>
+                            <span class="text-muted text-xxs d-block">{% if item.in_stock %}LOWEST INDEX{% else %}LAST LISTED{% endif %}</span>
+                            <span class="text-accent fw-extrabold text-base font-monospace">₹{{ "%.2f"|format(item.lowest_price) }}</span>
+                        </div>
+                        <a href="{{ url_for('compare', id=item.id) }}" class="btn btn-sm btn-accent text-white px-3 py-2 rounded-3 text-xs font-weight-bold">
+                            <i class="fa-solid fa-magnifying-glass-chart me-1"></i> Compare
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid py-4 px-md-5">
+    <div class="row g-4">
+        <!-- Dashboard Left Accent Nav Sidebar Panel Column Area -->
+        <div class="col-12 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white sticky-lg-top" style="top: 90px;">
+                <div class="text-center pb-3 mb-3 border-bottom">
+                    <div class="avatar-box bg-accent-light rounded-circle p-3 d-inline-flex mb-2 text-accent">
+                        <i class="fa-solid fa-user-gear fa-xl"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-0">{{ current_user.name }}</h6>
+                    <span class="text-muted text-xs">{{ current_user.email }}</span>
+                </div>
+                <div class="nav flex-column nav-pills panel-sidebar-links gap-1">
+                    <a href="{{ url_for('dashboard') }}" class="nav-link active rounded-3 text-sm py-2"><i class="fa-solid fa-chart-line me-2"></i> Analytics Console</a>
+                    <a href="{{ url_for('wishlist') }}" class="nav-link text-dark rounded-3 text-sm py-2"><i class="fa-solid fa-heart me-2"></i> Monitored Target Watch</a>
+                    <a href="{{ url_for('categories') }}" class="nav-link text-dark rounded-3 text-sm py-2"><i class="fa-solid fa-box-open me-2"></i> All Commodities</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side Analytical Interface Core Content Area -->
+        <div class="col-12 col-lg-9">
+            <h4 class="fw-bold text-dark mb-4">E-Commerce Diagnostic System Analytics</h4>
+            
+            <!-- Statistical Metric Summary Cards Line Row -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-4">
+                    <div class="card border-0 shadow-sm p-3 rounded-4 bg-white border-start border-primary border-4">
+                        <span class="text-muted text-xs text-uppercase tracking-wider d-block mb-1">Total Indexed Queries</span>
+                        <h3 class="fw-extrabold text-dark font-monospace mb-0">{{ stats.total_searches }}</h3>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-4">
+                    <div class="card border-0 shadow-sm p-3 rounded-4 bg-white border-start border-accent border-4">
+                        <span class="text-muted text-xs text-uppercase tracking-wider d-block mb-1">Watchlist Tracking Elements</span>
+                        <h3 class="fw-extrabold text-dark font-monospace mb-0">{{ stats.wishlist_count }}</h3>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-4">
+                    <div class="card border-0 shadow-sm p-3 rounded-4 bg-white border-start border-warning border-4">
+                        <span class="text-muted text-xs text-uppercase tracking-wider d-block mb-1">Active Automated Price Alerts</span>
+                        <h3 class="fw-extrabold text-dark font-monospace mb-0">{{ stats.alerts_sent }}</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ChartJS Telemetry Graphical Matrix Frame -->
+            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
+                <h5 class="fw-bold text-dark mb-3">Commodity Class Pricing Volatility Delta Trend</h5>
+                <div style="position: relative; height:320px; width:100%;">
+                    <canvas id="telemetryHistoryChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Recently Interacted Assets View Component Grid Block -->
+            <h5 class="fw-bold text-dark mb-3">Recently Indexed Assets</h5>
+            <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden p-2">
+                <div class="table-responsive">
+                    <table class="table table-align-middle border-0 mb-0">
+                        <thead class="table-light text-xs text-muted border-0">
+                            <tr>
+                                <th class="border-0 px-3">Item Core Identity</th>
+                                <th class="border-0">Category</th>
+                                <th class="border-0">Competitive Edge Store</th>
+                                <th class="border-0 text-end px-3">Diagnostic Link</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            {% for item in recent_products %}
+                            <tr class="border-bottom-light">
+                                <td class="px-3">
+                                    <div class="d-flex align-items-center py-1">
+                                        <img src="{{ item.image_url }}" alt="" class="rounded border p-1 me-2 object-fit-cover" style="width:40px; height:40px;">
+                                        <span class="fw-semibold text-dark text-xs text-truncate max-w-200">{{ item.name }}</span>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-light text-dark border">{{ item.category }}</span></td>
+                                <td><span class="text-accent fw-medium">{{ item.best_store }}</span> <span class="text-muted text-xs font-monospace">(₹{{ "%.2f"|format(item.lowest_price) }})</span></td>
+                                <td class="text-end px-3"><a href="{{ url_for('compare', id=item.id) }}" class="btn btn-xs btn-light border">Trace Map</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const chartData = {{ chart_data | tojson }};
+    const context = document.getElementById('telemetryHistoryChart').getContext('2d');
+    new Chart(context, {
+        type: 'line',
+        data: {
+            labels: chartData.labels,
+            datasets: [
+                { label: 'Avg Current Price (₹)', data: chartData.current_prices, borderColor: '#10b981', backgroundColor: 'transparent', tension: 0.3, borderWidth: 2 },
+                { label: 'Avg Original Price (₹)', data: chartData.original_prices, borderColor: '#f59e0b', backgroundColor: 'transparent', tension: 0.3, borderWidth: 2 }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
+            scales: { y: { grid: { color: '#f3f4f6' }, ticks: { font: { size: 10 } } }, x: { grid: { display: false }, ticks: { font: { size: 10 } } } }
+        }
+    });
+});
+</script>
+{% endblock %}
